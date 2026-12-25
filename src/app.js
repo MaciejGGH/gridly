@@ -1,9 +1,11 @@
 import { games } from './games/index.js';
 import { createScores } from './scores.js';
+import { watchForUpdate } from './update.js';
 
 const view = document.getElementById('view');
 const title = document.getElementById('title');
 const back = document.getElementById('back');
+const updates = watchForUpdate(document.getElementById('update'));
 let running = null;
 
 function storage() {
@@ -41,6 +43,7 @@ function route() {
   title.textContent = game ? game.name : 'Gridly';
   document.title = game ? `${game.name} - Gridly` : 'Gridly';
   back.hidden = !game;
+  updates.screen(!game);
 
   if (game) {
     game.start(view, { scores: createScores(game.id, storage()) });

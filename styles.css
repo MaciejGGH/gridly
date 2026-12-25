@@ -43,6 +43,16 @@ button { cursor: pointer; touch-action: manipulation; }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 :focus-visible { outline: 3px solid #60a5fa; outline-offset: 1px; }
 
+#update {
+  display: block;
+  margin: 1rem auto;
+  min-height: 2.75rem;
+  background: #f97316;
+  border-color: #f97316;
+  color: #111827;
+  font-weight: 600;
+}
+
 .cards { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
 .cards a {
   display: grid;
