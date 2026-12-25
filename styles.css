@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;
+  --bg: #111827;
+  --panel: #1f2937;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --off: #6b7280;
+  --on: #facc15;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 34rem;
+  min-height: 100dvh;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+header { display: flex; align-items: center; gap: 1rem; }
+h1 { font-size: 1.5rem; margin: 0.5rem 0; }
+a { color: var(--on); }
+button, select {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid #374151;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #60a5fa; outline-offset: 1px; }
+
+.cards { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.cards a {
+  display: grid;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.cards span { color: var(--muted); }
+
+.circuit .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.circuit .stats { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.circuit .board {
+  display: grid;
+  grid-template-columns: repeat(var(--size), 1fr);
+  gap: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.circuit .tile {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.circuit svg { display: block; width: 100%; height: 100%; transition: transform 0.15s; }
+.circuit path { fill: none; stroke: var(--off); stroke-width: 14; }
+.circuit circle, .circuit rect { fill: var(--off); }
+.circuit .lit path { stroke: var(--on); }
+.circuit .lit circle { fill: var(--on); }
+.circuit .source rect { fill: #f97316; }
+.circuit .board.solved .tile { background: #3f3a14; }
+.circuit .message { min-height: 1.5rem; text-align: center; font-weight: 600; }
+.circuit .best { color: var(--muted); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .circuit svg { transition: none; }
+}
