@@ -1,4 +1,5 @@
 // The game list. Adding a game takes one import and one entry here.
+import queens from './queens/index.js';
 import circuit from './circuit/index.js';
 
-export const games = [circuit];
+export const games = [queens, circuit];
