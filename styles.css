@@ -136,3 +136,43 @@ button { cursor: pointer; touch-action: manipulation; }
 .queens .board.solved { outline: 4px solid var(--on); outline-offset: 2px; }
 .queens .message { min-height: 1.5rem; text-align: center; font-weight: 600; }
 .queens .best { color: var(--muted); text-align: center; }
+
+.clues .rules { color: var(--muted); margin: 0 0 0.5rem; }
+.clues .toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.clues .stats { display: flex; justify-content: space-between; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
+.clues .board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+  max-width: 14rem;
+  margin: 0 auto;
+}
+.clues .tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid #374151;
+  border-radius: 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.clues .keyboard { display: grid; gap: 0.4rem; user-select: none; -webkit-user-select: none; }
+.clues .keys { display: flex; justify-content: center; gap: 0.25rem; }
+.clues .key {
+  flex: 1;
+  min-width: 0;
+  max-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.clues .key[data-key="Enter"], .clues .key[data-key="Backspace"] { flex: 1.6; max-width: 4rem; font-size: 0.75rem; }
+.clues .hit, .clues .near { color: #111827; }
+.clues .hit { background: #22c55e; border-color: #22c55e; }
+.clues .near { background: #f97316; border-color: #f97316; border-radius: 50%; }
+.clues .miss { background: #4b5563; border-color: #4b5563; color: #fff; }
+.clues .key.miss { opacity: 0.55; }
+.clues .message { min-height: 1.5rem; margin: 0.5rem 0; text-align: center; font-weight: 600; }
+.clues .best { color: var(--muted); text-align: center; }
