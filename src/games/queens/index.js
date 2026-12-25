@@ -17,6 +17,8 @@ function start(container, { scores }) {
   let size = SIZES[0];
   let round = 1;
   let regions, marks, history, buttons, focused, solved, elapsed, since, ticker, pending;
+  let stroke = null; // the pointer that is down on the board
+  let dragged = false;
 
   container.innerHTML = `
     <div class="queens">
@@ -91,6 +93,7 @@ function start(container, { scores }) {
   function reset() {
     clearTimeout(pending);
     pause();
+    stroke = null;
     marks = regions.map(() => EMPTY);
     history = [];
     elapsed = 0;
@@ -130,13 +133,69 @@ function start(container, { scores }) {
     }, NEXT_ROUND_MS);
   }
 
+  const cellAt = (x, y) => {
+    const button = document.elementFromPoint(x, y)?.closest('.cell');
+    return board.contains(button) ? Number(button.dataset.index) : null;
+  };
+
+  // One drag is one undo step, added once it has changed something.
+  function crossOut(index) {
+    if (index === null || marks[index] !== EMPTY) return;
+    if (!stroke.step.length) history.push(stroke.step);
+    stroke.step.push([index, EMPTY]);
+    marks[index] = CROSS;
+    paint();
+  }
+
+  board.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    dragged = false;
+    const start = cellAt(event.clientX, event.clientY);
+    stroke = solved || start === null
+      ? null
+      : { id: event.pointerId, start, x: event.clientX, y: event.clientY, moved: false, step: [] };
+  });
+
+  board.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== stroke?.id) return;
+    if (!(event.buttons & 1)) { // released outside the board
+      stroke = null;
+      return;
+    }
+    const dx = event.clientX - stroke.x;
+    const dy = event.clientY - stroke.y;
+    // A fast swipe jumps over cells, so check points along the way.
+    const steps = Math.ceil(Math.hypot(dx, dy) / (buttons[0].offsetWidth / 4)) || 1;
+    for (let n = 1; n <= steps; n++) {
+      const index = cellAt(stroke.x + (dx * n) / steps, stroke.y + (dy * n) / steps);
+      if (!stroke.moved) {
+        if (index === null || index === stroke.start) continue;
+        stroke.moved = dragged = true;
+        board.setPointerCapture(event.pointerId);
+        setFocus(stroke.start);
+        crossOut(stroke.start);
+      }
+      crossOut(index);
+    }
+    stroke.x = event.clientX;
+    stroke.y = event.clientY;
+  });
+
+  const endStroke = (event) => {
+    if (event.pointerId === stroke?.id) stroke = null;
+  };
+  board.addEventListener('pointerup', endStroke);
+  board.addEventListener('pointercancel', endStroke);
+
   board.addEventListener('click', (event) => {
+    // A drag can end in a click. Keyboard clicks have no detail and always count.
+    if (dragged && event.detail) return;
     const button = event.target.closest('.cell');
     if (!button) return;
     const index = Number(button.dataset.index);
     setFocus(index);
     if (solved) return;
-    history.push([index, marks[index]]);
+    history.push([[index, marks[index]]]);
     marks[index] = (marks[index] + 1) % 3;
     paint();
     if (isSolved(queens(), regions, size)) finish();
@@ -159,8 +218,8 @@ function start(container, { scores }) {
   });
   find('[data-action="undo"]').addEventListener('click', () => {
     if (solved || !history.length) return;
-    const [index, mark] = history.pop();
-    marks[index] = mark;
+    stroke = null;
+    for (const [index, mark] of history.pop()) marks[index] = mark;
     paint();
   });
   find('[data-action="restart"]').addEventListener('click', reset);

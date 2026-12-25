@@ -83,6 +83,7 @@ button { cursor: pointer; touch-action: manipulation; }
   grid-template-columns: repeat(var(--size), 1fr);
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
 }
 .queens .cell {
   aspect-ratio: 1;
