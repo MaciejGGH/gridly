@@ -1,7 +1,7 @@
+import { createChoices } from '../../choices.js';
 import { newBoard, conflicts, isSolved } from './board.js';
 
 const SIZES = [6, 7, 8];
-const NEXT_ROUND_MS = 2000;
 const EMPTY = 0, CROSS = 1, QUEEN = 2;
 const NAMES = ['empty', 'ruled out', 'queen'];
 const COLORS = ['blue', 'orange', 'green', 'pink', 'purple', 'yellow', 'teal', 'gray'];
@@ -16,7 +16,7 @@ const formatTime = (ms) => `${(ms / 1000).toFixed(1)} s`;
 function start(container, { scores }) {
   let size = SIZES[0];
   let round = 1;
-  let regions, marks, history, buttons, focused, solved, elapsed, since, ticker, pending;
+  let regions, marks, history, buttons, focused, solved, elapsed, since, ticker;
   let stroke = null; // the pointer that is down on the board
   let dragged = false;
 
@@ -36,6 +36,14 @@ function start(container, { scores }) {
     </div>`;
   const find = (selector) => container.querySelector(selector);
   const board = find('.board');
+  const choices = createChoices(board, {
+    newRound: () => {
+      round++;
+      deal();
+    },
+    restart: () => reset(),
+  });
+  find('.message').after(choices.element);
 
   const time = () => elapsed + (since === null ? 0 : performance.now() - since);
   const showTime = () => { find('[data-stat="time"]').textContent = `Time: ${formatTime(time())}`; };
@@ -91,9 +99,9 @@ function start(container, { scores }) {
 
   /** Clears the marks and timer, keeping the current board. */
   function reset() {
-    clearTimeout(pending);
     pause();
     stroke = null;
+    choices.hide();
     marks = regions.map(() => EMPTY);
     history = [];
     elapsed = 0;
@@ -127,10 +135,7 @@ function start(container, { scores }) {
     find('.message').textContent = `Round ${round} solved in ${formatTime(elapsed)}!`;
     showTime();
     showBest();
-    pending = setTimeout(() => {
-      round++;
-      deal();
-    }, NEXT_ROUND_MS);
+    choices.show();
   }
 
   const cellAt = (x, y) => {
@@ -138,12 +143,14 @@ function start(container, { scores }) {
     return board.contains(button) ? Number(button.dataset.index) : null;
   };
 
-  // One drag is one undo step, added once it has changed something.
-  function crossOut(index) {
-    if (index === null || marks[index] !== EMPTY) return;
+  // A drag draws Xs, or erases them if it starts on one. Queens stay.
+  // The whole drag is one undo step, added once it has changed something.
+  function mark(index) {
+    const from = stroke.erase ? CROSS : EMPTY;
+    if (index === null || marks[index] !== from) return;
     if (!stroke.step.length) history.push(stroke.step);
-    stroke.step.push([index, EMPTY]);
-    marks[index] = CROSS;
+    stroke.step.push([index, from]);
+    marks[index] = stroke.erase ? EMPTY : CROSS;
     paint();
   }
 
@@ -153,7 +160,8 @@ function start(container, { scores }) {
     const start = cellAt(event.clientX, event.clientY);
     stroke = solved || start === null
       ? null
-      : { id: event.pointerId, start, x: event.clientX, y: event.clientY, moved: false, step: [] };
+      : { id: event.pointerId, start, erase: marks[start] === CROSS,
+          x: event.clientX, y: event.clientY, moved: false, step: [] };
   });
 
   board.addEventListener('pointermove', (event) => {
@@ -173,9 +181,9 @@ function start(container, { scores }) {
         stroke.moved = dragged = true;
         board.setPointerCapture(event.pointerId);
         setFocus(stroke.start);
-        crossOut(stroke.start);
+        mark(stroke.start);
       }
-      crossOut(index);
+      mark(index);
     }
     stroke.x = event.clientX;
     stroke.y = event.clientY;
@@ -228,7 +236,6 @@ function start(container, { scores }) {
   const onVisibility = () => (document.hidden ? pause() : resume());
   document.addEventListener('visibilitychange', onVisibility);
   cleanup = () => {
-    clearTimeout(pending);
     pause();
     document.removeEventListener('visibilitychange', onVisibility);
   };

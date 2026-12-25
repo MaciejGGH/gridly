@@ -1,3 +1,4 @@
+import { createChoices } from '../../choices.js';
 import { N, E, S, W, rotate, sourceIndex, powered, newBoard } from './board.js';
 
 const SIZES = [4, 5, 7];
@@ -32,6 +33,11 @@ function start(container, { scores }) {
     </div>`;
   const find = (selector) => container.querySelector(selector);
   const board = find('.board');
+  const choices = createChoices(board, {
+    newRound: () => deal(newBoard(size)),
+    restart: () => deal(initial),
+  });
+  find('.message').after(choices.element);
 
   const time = () => elapsed + (since === null ? 0 : performance.now() - since);
 
@@ -93,6 +99,7 @@ function start(container, { scores }) {
       scores.record(size, { time: Math.round(elapsed), moves });
       find('.message').textContent = `Solved in ${formatTime(elapsed)} with ${moves} moves!`;
       showBest();
+      choices.show();
     }
     showStats();
   }
@@ -107,6 +114,7 @@ function start(container, { scores }) {
     solved = false;
     focused = 0;
     board.classList.remove('solved');
+    choices.hide();
     board.style.setProperty('--size', size);
     board.innerHTML = tiles.map((mask, i) =>
       `<button type="button" class="tile${i === sourceIndex(size) ? ' source' : ''}" data-index="${i}" tabindex="${i ? -1 : 0}">${wires(mask, i === sourceIndex(size))}</button>`).join('');
