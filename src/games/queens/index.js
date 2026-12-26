@@ -6,7 +6,7 @@ const EMPTY = 0, CROSS = 1, QUEEN = 2;
 const NAMES = ['empty', 'ruled out', 'queen'];
 const COLORS = ['blue', 'orange', 'green', 'pink', 'purple', 'yellow', 'teal', 'gray'];
 const KEYS = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
-const CROWN = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 70L10 28L32 46L50 18L68 46L90 28L84 70ZM16 76H84V86H16Z"/></svg>';
+const CROWN = '<svg class="crown" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 70L10 28L32 46L50 18L68 46L90 28L84 70ZM16 76H84V86H16Z"/></svg>';
 const CROSS_MARK = '<svg viewBox="0 0 100 100" aria-hidden="true"><path class="cross" d="M36 36L64 64M64 36L36 64"/></svg>';
 
 let cleanup = null;

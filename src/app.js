@@ -1,6 +1,7 @@
 import { games } from './games/index.js';
 import { createScores } from './scores.js';
 import { watchForUpdate } from './update.js';
+import { menuActions } from './menu.js';
 
 const view = document.getElementById('view');
 const title = document.getElementById('title');
@@ -33,7 +34,7 @@ function home() {
     item.append(link);
     list.append(item);
   }
-  view.append(list);
+  view.append(list, menuActions());
 }
 
 function route() {
