@@ -21,6 +21,11 @@ body {
 }
 header { display: flex; align-items: center; gap: 1rem; }
 h1 { font-size: 1.5rem; margin: 0.5rem 0; }
+/* Long game names must fit beside the back button on a narrow phone. */
+@media (max-width: 24rem) {
+  header { gap: 0.5rem; }
+  h1 { font-size: 1.25rem; }
+}
 a { color: var(--on); }
 button, select, .button {
   font: inherit;
@@ -291,3 +296,44 @@ header:has(#back[hidden]) h1 {
 }
 .nonograms .message { min-height: 1.5rem; text-align: center; font-weight: 600; }
 .nonograms .best { color: var(--muted); text-align: center; }
+
+.minesweeper .rules { color: var(--muted); margin-top: 0; }
+.minesweeper .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.minesweeper [aria-pressed="true"] { background: #b3a1cc; border-color: #b3a1cc; color: #111827; font-weight: 600; }
+.minesweeper .stats { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.minesweeper .board {
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  gap: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.minesweeper .cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: #4b5563;
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+}
+.minesweeper .cell.open, .minesweeper .cell.mine { background: var(--panel); }
+.minesweeper .cell.hit { background: #b91c1c; }
+.minesweeper .cell.start { background: var(--on); animation: safe-start 1.2s ease-in-out infinite alternate; }
+@keyframes safe-start { to { box-shadow: 0 0 0 3px var(--on); transform: scale(0.85); } }
+@media (prefers-reduced-motion: reduce) {
+  .minesweeper .cell.start { animation: none; box-shadow: inset 0 0 0 3px var(--text); }
+}
+.minesweeper svg { display: block; width: 80%; height: 80%; margin: auto; fill: currentColor; }
+.minesweeper .cloth { fill: #f87171; }
+.minesweeper .cell.wrong { background: #7f1d1d; opacity: 0.7; }
+.minesweeper .n1 { color: #93c5fd; }
+.minesweeper .n2 { color: #86efac; }
+.minesweeper .n3 { color: #fca5a5; }
+.minesweeper .n4 { color: #d8b4fe; }
+.minesweeper .n5, .minesweeper .n6, .minesweeper .n7, .minesweeper .n8 { color: #fde047; }
+.minesweeper .message { min-height: 1.5rem; text-align: center; font-weight: 600; }
+.minesweeper .best { color: var(--muted); text-align: center; }

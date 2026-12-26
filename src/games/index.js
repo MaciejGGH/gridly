@@ -3,5 +3,6 @@ import queens from './queens/index.js';
 import circuit from './circuit/index.js';
 import clues from './clues/index.js';
 import nonograms from './nonograms/index.js';
+import minesweeper from './minesweeper/index.js';
 
-export const games = [queens, circuit, clues, nonograms];
+export const games = [queens, circuit, clues, nonograms, minesweeper];
