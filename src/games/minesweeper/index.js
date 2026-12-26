@@ -23,7 +23,7 @@ function start(container, { scores }) {
 
   container.innerHTML = `
     <div class="minesweeper">
-      <p class="rules">Open every square without a mine. Press and hold, or right-click, to flag.</p>
+      <p class="rules">Open every square without a mine. A number shows how many of the squares around it hold a mine, including diagonals. To place or remove a flag, turn on Flag mode and tap a square.</p>
       <div class="toolbar">
         <label>Size <select>${LEVELS.map(([name, s]) => `<option value="${s}">${name} ${s}×${s}</option>`).join('')}</select></label>
         <button type="button" data-action="flag" aria-pressed="false">Flag mode</button>
@@ -173,7 +173,7 @@ function start(container, { scores }) {
   const blocked = (index) => result || (!started() && index !== first);
 
   function toggleFlag(index) {
-    if (blocked(index) || !started() || marks[index] === OPEN) return;
+    if (!flagging || blocked(index) || !started() || marks[index] === OPEN) return;
     marks[index] = marks[index] === FLAG ? HIDDEN : FLAG;
     paint();
   }
@@ -192,7 +192,8 @@ function start(container, { scores }) {
     }
   }
 
-  // A long touch and a right-click both flag. Some phones report a long touch both ways.
+  // In Flag mode a long touch and a right-click also flag. Some phones report a long touch both ways.
+  // A long touch never opens a square, in either mode.
   function longPress(index) {
     cancelPress();
     if (held) return;
