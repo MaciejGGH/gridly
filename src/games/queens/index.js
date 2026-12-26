@@ -252,6 +252,8 @@ function stop() {
 export default {
   id: 'queens',
   name: 'Courts',
+  color: '#d4a0ab',
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17L2 6l5.500 5L12 3l4.500 8L22 6l-1 11zM3 19h18v2H3z"/></svg>',
   description: 'Place one queen in every row, column and color.',
   start,
   stop,

@@ -12,7 +12,9 @@ No dependencies, no build step.
 ## Add a game
 
 1. Create `src/games/<name>/index.js` with a default export:
-   `{ id, name, description, start(container, { scores }), stop() }`.
+   `{ id, name, color, icon, description, start(container, { scores }), stop() }`.
+   `color` fills the menu card (keep it light, the text on it is dark) and
+   `icon` is an inline SVG string.
    `stop` must clear the game's timers and any listeners outside `container`.
 2. Import it in `src/games/index.js` and add it to the list.
 

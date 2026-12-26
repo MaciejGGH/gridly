@@ -23,6 +23,8 @@ function home() {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.href = `#/${game.id}`;
+    link.style.setProperty('--card', game.color);
+    link.innerHTML = game.icon;
     const name = document.createElement('strong');
     name.textContent = game.name;
     const text = document.createElement('span');

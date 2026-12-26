@@ -166,6 +166,8 @@ function stop() {
 export default {
   id: 'circuit',
   name: 'Circuit',
+  color: '#d1bc77',
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
   description: 'Rotate the tiles until every one is connected to the power.',
   start,
   stop,

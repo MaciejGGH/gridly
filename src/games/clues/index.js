@@ -214,6 +214,8 @@ function stop() {
 export default {
   id: 'clues',
   name: 'Clues',
+  color: '#9fbb98',
+  icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h14a3 3 0 013 3v14a3 3 0 01-3 3H5a3 3 0 01-3-3V5a3 3 0 013-3zm5.800 4L7 18h2.400l.8-2.800h3.600l.8 2.800H17L13.200 6zM12 8.800l1.200 4.400h-2.400z"/></svg>',
   description: 'Find the hidden five-letter word in six tries.',
   start,
   stop,
