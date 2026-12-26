@@ -337,3 +337,40 @@ header:has(#back[hidden]) h1 {
 .minesweeper .n5, .minesweeper .n6, .minesweeper .n7, .minesweeper .n8 { color: #fde047; }
 .minesweeper .message { min-height: 1.5rem; text-align: center; font-weight: 600; }
 .minesweeper .best { color: var(--muted); text-align: center; }
+
+.sudoku .rules { color: var(--muted); margin-top: 0; }
+.sudoku .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.sudoku .stats { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.sudoku .board {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sudoku .cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid #4b5563;
+  border-radius: 0;
+  color: #8fbfbd;
+  font-size: 1.25rem;
+  line-height: 1;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.sudoku .cell.top { border-top: 3px solid #9ca3af; }
+.sudoku .cell.left { border-left: 3px solid #9ca3af; }
+.sudoku .cell.given { color: var(--text); font-weight: 700; background: #111827; }
+.sudoku .cell.same { background: #365a63; }
+.sudoku .cell.conflict { color: #f87171; background: #4c1d24; }
+.sudoku .cell:focus-visible { outline: 3px solid #60a5fa; outline-offset: -3px; }
+.sudoku .board.solved { outline: 4px solid var(--on); outline-offset: 2px; }
+.sudoku .notes { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); height: 100%; font-size: 0.55rem; color: var(--muted); }
+.sudoku .notes span { display: grid; place-items: center; }
+.sudoku .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0.75rem 0 0.5rem; }
+.sudoku .pad button { min-height: 2.75rem; padding: 0; font-weight: 600; }
+.sudoku .pencil { display: block; margin: 0 auto; min-height: 2.75rem; }
+.sudoku [aria-pressed="true"] { background: #8fbfbd; border-color: #8fbfbd; color: #111827; font-weight: 700; }
+.sudoku .message { min-height: 1.5rem; text-align: center; font-weight: 600; }
+.sudoku .best { color: var(--muted); text-align: center; }
