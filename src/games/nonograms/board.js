@@ -75,18 +75,15 @@ export function cluesFor(grid, size) {
   };
 }
 
-/** A random puzzle with one answer, reachable by logic. */
-export function newPuzzle(size, random = Math.random) {
-  for (;;) {
-    const answer = Array.from({ length: size * size }, () => Number(random() < 0.6));
-    const clues = cluesFor(answer, size);
-    if (!solve(clues.rows, clues.columns).includes(-1)) return clues;
-  }
+/** The puzzle for a picture: its clues, and the answer as a grid. */
+export function toPuzzle({ name, color, rows }) {
+  const answer = [...rows.join('')].map((square) => Number(square === '#'));
+  return { name, color, answer, ...cluesFor(answer, rows.length) };
 }
 
 /** True when the filled cells of `grid` match every clue. */
 export function isSolved(grid, { rows, columns }) {
   const found = cluesFor(grid, rows.length);
   // JSON keeps the line boundaries, so [1, 1] in one line differs from [1] in two.
-  return JSON.stringify(found) === JSON.stringify({ rows, columns });
+  return JSON.stringify([found.rows, found.columns]) === JSON.stringify([rows, columns]);
 }

@@ -1,16 +1,39 @@
 import { createChoices } from '../../choices.js';
-import { newPuzzle, solve, clue, rowOf, columnOf, isSolved } from './board.js';
+import { toPuzzle, clue, rowOf, columnOf, isSolved } from './board.js';
+import { PICTURES } from './pictures.js';
 
 const SIZES = [5, 8, 10];
 const EMPTY = 0, FILLED = 1, CROSS = 2, WRONG = 3; // FILLED and WRONG are locked
 const NAMES = ['empty', 'filled', 'crossed out', 'wrong, crossed out'];
 const LIVES = 3;
 const KEYS = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] };
-// What a drag does, by the mark it starts on: [the mark it changes, the mark it leaves].
+// What a drag does, by the mark it starts on: [the marks it changes, the mark it leaves].
 // A wrong square starts no drag.
-const DRAGS = { [EMPTY]: [EMPTY, CROSS], [FILLED]: [EMPTY, FILLED], [CROSS]: [CROSS, EMPTY] };
+const DRAGS = {
+  [EMPTY]: [[EMPTY], CROSS],
+  [FILLED]: [[EMPTY, CROSS], FILLED],
+  [CROSS]: [[EMPTY, CROSS], FILLED],
+};
 
 let cleanup = null;
+
+// The pictures not played yet, for each size. Kept while the app is open.
+const decks = {};
+const last = {};
+
+function nextPicture(size) {
+  if (!decks[size]?.length) {
+    const deck = [...PICTURES[size]];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    if (deck.at(-1) === last[size]) deck.unshift(deck.pop()); // no picture twice in a row
+    decks[size] = deck;
+  }
+  last[size] = decks[size].pop();
+  return last[size];
+}
 
 const formatTime = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const spoken = (runs) => runs.join(' ') || '0';
@@ -18,13 +41,13 @@ const spoken = (runs) => runs.join(' ') || '0';
 function start(container, { scores }) {
   let size = SIZES[0];
   let round = 1;
-  let puzzle, answer, marks, history, buttons, rowClues, columnClues, focused, lives, solved, elapsed, since, ticker;
+  let puzzle, marks, history, buttons, rowClues, columnClues, focused, lives, solved, elapsed, since, ticker;
   let stroke = null; // the pointer that is down on the board
   let dragged = false;
 
   container.innerHTML = `
     <div class="nonograms">
-      <p class="rules">Fill squares to match the numbers. Tap once for an X, twice to fill. Filling a wrong square costs a heart. Drag from an empty square to cross out, from a filled one to fill, from an X to clear.</p>
+      <p class="rules">Fill squares to match the numbers. Tap once for an X, twice to fill. Filling a wrong square costs a heart. Swipe from an empty square to cross out, or from an X or a filled square to fill. Solve it to see the picture.</p>
       <div class="toolbar">
         <label>Size <select>${SIZES.map((s) => `<option value="${s}">${s}×${s}</option>`).join('')}</select></label>
         <button type="button" data-action="undo">Undo</button>
@@ -122,8 +145,8 @@ function start(container, { scores }) {
 
   function deal() {
     const hadFocus = board.contains(document.activeElement);
-    puzzle = newPuzzle(size);
-    answer = solve(puzzle.rows, puzzle.columns); // complete, as every puzzle is solved by logic
+    puzzle = toPuzzle(nextPicture(size));
+    board.style.setProperty('--picture', puzzle.color);
     focused = 0;
     board.style.setProperty('--size', size);
     // Heavier lines split the board into blocks, to make counting easier.
@@ -151,7 +174,7 @@ function start(container, { scores }) {
     stroke = null;
     board.classList.add('solved');
     scores.record(size, { time: Math.round(elapsed) });
-    find('.message').textContent = `Round ${round} solved in ${formatTime(elapsed)}!`;
+    find('.message').textContent = `${puzzle.name}! Round ${round} solved in ${formatTime(elapsed)}.`;
     showTime();
     showBest();
     choices.show();
@@ -169,7 +192,7 @@ function start(container, { scores }) {
   function fill(index) {
     // Undo must not bring back an X under a locked square.
     history = history.map((step) => step.filter(([i]) => i !== index)).filter((step) => step.length);
-    const right = answer[index] === 1;
+    const right = puzzle.answer[index] === 1;
     marks[index] = right ? FILLED : WRONG;
     if (!right) {
       lives--;
@@ -188,13 +211,13 @@ function start(container, { scores }) {
 
   // The whole drag is one undo step, added once it has changed something.
   function mark(index) {
-    if (!stroke || index === null || marks[index] !== stroke.from) return;
+    if (!stroke || index === null || !stroke.from.includes(marks[index])) return;
     if (stroke.to === FILLED) {
       if (!fill(index)) stroke = null; // a swipe costs one heart at most
       return;
     }
     if (!stroke.step.length) history.push(stroke.step);
-    stroke.step.push([index, stroke.from]);
+    stroke.step.push([index, marks[index]]);
     marks[index] = stroke.to;
     paint();
   }

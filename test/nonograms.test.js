@@ -1,10 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clue, solveLine, solve, newPuzzle, isSolved } from '../src/games/nonograms/board.js';
-
-function seeded(seed) {
-  return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-}
+import { clue, solveLine, solve, toPuzzle, isSolved } from '../src/games/nonograms/board.js';
+import { PICTURES } from '../src/games/nonograms/pictures.js';
 
 test('a clue lists the filled runs', () => {
   assert.deepEqual(clue([1, 1, 1, 0, 1]), [3, 1]);
@@ -38,19 +35,26 @@ function answers(puzzle) {
   return found;
 }
 
-test('generated puzzles have exactly one answer', () => {
-  for (let seed = 1; seed <= 100; seed++) {
-    assert.equal(answers(newPuzzle(5, seeded(seed))).length, 1, `seed ${seed}`);
+test('each size has ten different pictures of that size', () => {
+  for (const [size, pictures] of Object.entries(PICTURES)) {
+    assert.equal(new Set(pictures.map((p) => p.rows.join())).size, 10, `size ${size}`);
+    for (const { name, rows } of pictures) {
+      assert.deepEqual(rows.map((row) => row.length), Array(Number(size)).fill(Number(size)), name);
+      assert.match(rows.join(''), /^[#.]+$/, name);
+    }
   }
 });
 
-test('every size is solved by logic alone', () => {
-  for (const size of [5, 8, 10]) {
-    for (let seed = 1; seed <= 30; seed++) {
-      const puzzle = newPuzzle(size, seeded(seed));
-      const grid = solve(puzzle.rows, puzzle.columns);
-      assert.ok(!grid.includes(-1), `size ${size}, seed ${seed}`);
-      assert.ok(isSolved(grid, puzzle), `size ${size}, seed ${seed}`);
+test('every picture is solved by logic alone', () => {
+  for (const [size, pictures] of Object.entries(PICTURES)) {
+    for (const picture of pictures) {
+      const puzzle = toPuzzle(picture);
+      assert.deepEqual(solve(puzzle.rows, puzzle.columns), puzzle.answer, `${picture.name} ${size}`);
+      assert.ok(isSolved(puzzle.answer, puzzle), `${picture.name} ${size}`);
     }
   }
+});
+
+test('small pictures have no second answer', () => {
+  for (const picture of PICTURES[5]) assert.equal(answers(toPuzzle(picture)).length, 1, picture.name);
 });
