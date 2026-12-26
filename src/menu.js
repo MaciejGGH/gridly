@@ -56,8 +56,7 @@ function installPopup() {
   return popup('Get the app', ...sections);
 }
 
-function sharePopup() {
-  const url = new URL(location.pathname, location.origin).href;
+function sharePopup(url) {
   const field = element('input', { readOnly: true, value: url });
   field.setAttribute('aria-label', 'Link to Gridly');
   const status = element('p', { className: 'status' });
@@ -73,10 +72,6 @@ function sharePopup() {
   });
   const apps = shareLinks(url).map(([name, href]) =>
     element('a', { className: 'button', textContent: name, href, target: '_blank', rel: 'noopener' }));
-  if (navigator.share) {
-    // Rejects when the person closes the share menu, which needs no message.
-    apps.push(button('More apps', () => navigator.share({ title: 'Gridly', url }).catch(() => {})));
-  }
   return popup('Share Gridly', field, copy, status, element('div', { className: 'choices' }, ...apps));
 }
 
@@ -87,8 +82,21 @@ export function menuActions() {
     bar.after(dialog); // inside the view, so leaving the menu removes it
     dialog.showModal();
   };
+  // Opens the device's share menu, and our own pop-up where there is none.
+  async function share() {
+    const url = new URL(location.pathname, location.origin).href;
+    const fallback = open(() => sharePopup(url));
+    if (!navigator.share) return fallback();
+    try {
+      await navigator.share({ title: 'Gridly', url });
+    } catch (error) {
+      // AbortError: the person closed the menu. InvalidStateError: it is already open.
+      if (['AbortError', 'InvalidStateError'].includes(error.name)) return;
+      if (bar.isConnected) fallback();
+    }
+  }
   const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (!installed) bar.append(button('Get the app', open(installPopup)));
-  bar.append(button('Share', open(sharePopup)));
+  bar.append(button('Share', share));
   return bar;
 }
